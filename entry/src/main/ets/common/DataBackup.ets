@@ -41,9 +41,12 @@ export class DataBackup {
       exportedAt: new Date().toISOString(),
       events: events
     });
-    const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC);
-    fileIo.writeSync(file.fd, payload);
-    fileIo.closeSync(file.fd);
+    const file: fileIo.File = await fileIo.open(uris[0], fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC);
+    try {
+      await fileIo.write(file.fd, payload);
+    } finally {
+      await fileIo.close(file.fd);
+    }
     return `已导出 ${events.length} 个日子`;
   }
 
